@@ -2,8 +2,9 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Search, Sparkles, ArrowRight, GraduationCap, Award } from 'lucide-react';
+import { Search, ArrowRight, GraduationCap, Award } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import SurveyTriggerButton from '@/components/SurveyWrapper'; // 👈 Sesuaikan path jika nama filenya beda
 
 export default function HeroSection() {
   const router = useRouter();
@@ -69,6 +70,9 @@ export default function HeroSection() {
             Lihat Semua Lowongan
             <ArrowRight size={15} />
           </Link>
+
+          {/* Tombol Survei Minat (Sekunder) */}
+          <SurveyTriggerButton />
         </div>
 
       </div>
