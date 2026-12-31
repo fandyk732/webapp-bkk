@@ -17,6 +17,9 @@ export default function SurveyWrapper() {
 
   useEffect(() => {
     const checkSurveyStatus = async () => {
+      // Cek dulu apakah di sesi ini siswa sudah menutup modal ("Isi Lain Waktu")
+      if (sessionStorage.getItem('survey_dismissed') === 'true') return;
+
       // Dapatkan user session yang aktif
       const { data: { user } } = await supabase.auth.getUser();
 
@@ -56,7 +59,15 @@ export default function SurveyWrapper() {
         major: userProfile.major,
         phone: userProfile.phone,
       }}
-      onSuccess={() => setShowSurveyModal(false)}
+      onSuccess={() => {
+        setShowSurveyModal(false);
+        sessionStorage.removeItem('survey_dismissed');
+      }}
+      onClose={() => {
+        setShowSurveyModal(false);
+        // Biar nggak muncul terus di sesi browser yang sama setelah ditutup
+        sessionStorage.setItem('survey_dismissed', 'true');
+      }}
     />
   );
 }

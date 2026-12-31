@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
-import { Target, Building, MapPin, Sparkles, HelpCircle, Bell } from 'lucide-react';
+import { Target, Building, MapPin, HelpCircle, Bell, X } from 'lucide-react';
 import { createClient } from '@/utils/supabase/client';
 
 interface SurveyFormInput {
@@ -18,16 +18,28 @@ export default function CareerSurveyModal({
   userId,
   studentProfile,
   onSuccess,
+  onClose,
 }: {
   userId: string;
   studentProfile: { name: string; kelas: string; major: string; phone: string };
   onSuccess: () => void;
+  onClose?: () => void; // 👈 Prop baru untuk tutup / isi lain waktu
 }) {
   const supabase = createClient();
   const [loading, setLoading] = useState(false);
-  const { register, handleSubmit, watch, formState: { errors } } = useForm<SurveyFormInput>();
+  const { register, handleSubmit, watch, formState: { errors } } = useForm<SurveyFormInput>({
+    defaultValues: {
+      career_plan: 'KERJA',
+      status_counseling: 'SIAP',
+    },
+  });
 
   const selectedPlan = watch('career_plan', 'KERJA');
+
+  const handleDismiss = () => {
+    // Jika parent mengirim onClose, panggil onClose. Jika tidak, fallback ke nothing.
+    if (onClose) onClose();
+  };
 
   const onSubmit = async (data: SurveyFormInput) => {
     setLoading(true);
@@ -53,9 +65,27 @@ export default function CareerSurveyModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-      <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl border border-slate-100 animate-in fade-in zoom-in duration-200">
-        <div className="flex items-center gap-3 mb-4">
+    <div
+      onClick={handleDismiss}
+      className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()} // Biar klik di dalam card tidak ikut menutup modal
+        className="relative bg-white rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl border border-slate-100 animate-in fade-in zoom-in duration-200 max-h-[90vh] overflow-y-auto"
+      >
+        {/* Tombol Close (X) di Pojok Kanan Atas */}
+        {onClose && (
+          <button
+            type="button"
+            onClick={handleDismiss}
+            aria-label="Tutup modal survei"
+            className="absolute top-5 right-5 p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+          >
+            <X size={18} />
+          </button>
+        )}
+
+        <div className="flex items-center gap-3 mb-4 pr-8">
           <div className="w-10 h-10 rounded-2xl bg-primary/10 flex items-center justify-center text-primary shrink-0">
             <Bell size={20} />
           </div>
@@ -74,7 +104,7 @@ export default function CareerSurveyModal({
             <div className="grid grid-cols-2 gap-2">
               {[
                 { id: 'KERJA', label: '💼 Kerja Langsung' },
-                { id: 'PKL', label: '🏬 Cari Tempat PKL' },
+                { id: 'PKL', label: '🏢 Cari Tempat PKL' },
                 { id: 'KULIAH', label: '🎓 Lanjut Kuliah' },
                 { id: 'WIRAUSAHA', label: '🚀 Wirausaha / Bisnis' },
               ].map((plan) => (
@@ -157,13 +187,26 @@ export default function CareerSurveyModal({
             </select>
           </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-3 bg-primary text-white rounded-xl text-xs font-bold hover:bg-primary/90 transition-all shadow-md active:scale-95 disabled:opacity-50 mt-2"
-          >
-            {loading ? 'Menyimpan...' : 'Simpan Minat Karir Saya'}
-          </button>
+          {/* Action Buttons */}
+          <div className="flex flex-col sm:flex-row gap-2 pt-2">
+            {onClose && (
+              <button
+                type="button"
+                onClick={handleDismiss}
+                disabled={loading}
+                className="w-full sm:w-auto px-5 py-3 bg-slate-100 text-slate-600 rounded-xl text-xs font-bold hover:bg-slate-200 transition-all active:scale-95 disabled:opacity-50"
+              >
+                Isi Lain Waktu
+              </button>
+            )}
+            <button
+              type="submit"
+              disabled={loading}
+              className="flex-1 py-3 bg-primary text-white rounded-xl text-xs font-bold hover:bg-primary/90 transition-all shadow-md active:scale-95 disabled:opacity-50"
+            >
+              {loading ? 'Menyimpan...' : 'Simpan Minat Karir Saya'}
+            </button>
+          </div>
         </form>
       </div>
     </div>
