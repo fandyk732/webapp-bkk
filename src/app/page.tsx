@@ -10,8 +10,8 @@ export default function PublicPortalHome() {
     <>
       <HeroSection />
       <StatsBar />
-      <MitraGrid />
       <RecentVacancies />
+      <MitraGrid />
       <CTASection />
     </>
   );
