@@ -43,15 +43,20 @@ export default function CareerSurveyModal({
 
   const onSubmit = async (data: SurveyFormInput) => {
     setLoading(true);
-    const { error } = await supabase.from('student_surveys').upsert({
-      user_id: userId,
-      student_name: studentProfile.name,
-      kelas: studentProfile.kelas,
-      major: studentProfile.major,
-      phone: studentProfile.phone,
-      ...data,
-      updated_at: new Date().toISOString(),
-    });
+    const { error } = await supabase
+      .from('student_surveys')
+      .upsert(
+        {
+          user_id: userId,
+          student_name: studentProfile.name,
+          kelas: studentProfile.kelas,
+          major: studentProfile.major,
+          phone: studentProfile.phone,
+          ...data,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: 'user_id' } // 👈 Cuma tambahin baris ini brok!
+      );
 
     setLoading(false);
 
