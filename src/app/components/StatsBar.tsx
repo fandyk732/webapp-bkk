@@ -78,7 +78,7 @@ export default async function StatsBar() {
       icon: Users,
       color: 'text-tav',
       bgColor: 'bg-tav/10',
-      trend: 'Semester Ganjil 2026',
+      trend: 'Tahun 2027',
       trendPositive: true,
     },
     {
